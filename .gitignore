@@ -1,0 +1,34 @@
+# SDR baseband IQ dumps, SatDump intermediates, logs
+*.u8
+*.s8
+*.s16
+*.f32
+*.cu8
+*.cs16
+*.cf32
+*.iq
+*.raw
+*.ziq
+*.cadu
+*.wav
+*.log
+
+# ground station runtime data (DQLite DB, TLE cache, captured passes)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
