@@ -1,0 +1,18 @@
+[Unit]
+Description=satgs Automated Weather Satellite Ground Station
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust WorkingDirectory and ExecStart paths to match your Linux installation
+WorkingDirectory=/home/%i/sat-groundstation
+ExecStart=/home/%i/sat-groundstation/.venv/bin/satgs -c /home/%i/sat-groundstation/config.toml daemon
+Restart=on-failure
+RestartSec=15
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
+

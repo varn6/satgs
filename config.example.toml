@@ -1,0 +1,74 @@
+# Automated Satellite Ground Station Configuration
+# Copy this file to config.toml and edit your station coordinates.
+
+[station]
+name = "home-vhf-1"
+# Set your ground station coordinates (decimal degrees, negative for South/West)
+latitude = 49.2827
+longitude = -123.1207
+elevation_m = 50.0
+
+[paths]
+data_dir = "./data"
+tle_cache_file = "./data/tles.txt"
+db_file = "./data/passes.db"
+captures_dir = "./data/captures"
+
+[sdr]
+# RTL-SDR Blog V3 defaults for the bundled 137 MHz V-dipole kit
+source = "rtlsdr"
+device_index = 0
+# 1.024 MSPS works cleanly with RTL-SDR Blog V3 and SatDump LRPT pipelines
+sample_rate = 1024000
+# Start around 40-44 dB for passive dipole; drop to 20-28 dB if using an external LNA
+gain = 42.0
+# Enable 4.5V bias tee ONLY if you have an inline LNA (e.g., Nooelec SAWbird+ NOAA)
+bias_tee = false
+ppm_correction = 0
+dc_block = true
+
+[scheduler]
+# Only capture passes whose peak elevation exceeds this angle (degrees)
+min_max_elevation_deg = 30.0
+# Start recording when satellite rises above this horizon angle (degrees)
+aos_elevation_deg = 5.0
+# Refresh CelesTrak TLEs every N hours
+tle_refresh_hours = 12.0
+# Capture mode:
+#   "live"   -> stream directly from RTL-SDR into `satdump live` (low disk usage)
+#   "record" -> record raw .u8 IQ via `rtl_sdr`, then decode offline with automatic
+#               fallback across fallback_pipelines (e.g. 72k -> 80k)
+capture_mode = "record"
+# Delete raw .u8 baseband files after a successful decode (saves ~1.2 GB per pass)
+delete_baseband_on_success = true
+# Extra seconds of padding before AOS and after LOS
+padding_seconds = 10
+# Optional: query SatNOGS DB for active Meteor transmitter frequency before capture
+check_satnogs_frequency = false
+
+[tle]
+# CelesTrak weather & active satellite TLE sources
+urls = [
+    "https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&FORMAT=tle",
+]
+
+[[satellites]]
+name = "METEOR-M2 4"
+norad_id = 59051
+enabled = true
+frequency_hz = 137900000
+pipeline = "meteor_m2-x_lrpt"
+fallback_pipelines = ["meteor_m2-x_lrpt_80k"]
+priority = 10
+extra_args = ["--fill_missing"]
+
+[[satellites]]
+name = "METEOR-M2 3"
+norad_id = 57166
+enabled = true
+frequency_hz = 137900000
+pipeline = "meteor_m2-x_lrpt"
+fallback_pipelines = ["meteor_m2-x_lrpt_80k"]
+priority = 5
+extra_args = ["--fill_missing"]
+
